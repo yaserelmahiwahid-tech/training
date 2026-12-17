@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mijn training</title>
+<meta name="claude:search" content="Persoonlijke fitness-app voor de telefoon: workouts loggen per set met gewicht, herhalingen en rusttimer, met een advies voor het gewicht van de volgende training (progressive overload). Ook een voedingstracker met dagbudget en eiwit, stappen en wandelen, padel- en trainingscalorieën en grafieken van gewicht en volume. Lijkt op een gym-logboek of workout tracker.">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Training">
+<meta name="theme-color" content="#1d4ed8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1115);--ink:light-dark(#14161a,#eef0f3);--mut:light-dark(#5d6470,#9aa2ae);
+--card:light-dark(#f3f5f8,#181b21);--line:light-dark(#dfe3e9,#2a2f38);
+--acc:light-dark(#1d4ed8,#6b8cff);--hdr:light-dark(#1d4ed8,#1c3aa9);--accbg:light-dark(#e6edff,#1b2547);--on:#fff;
+--kcal:light-dark(#d9480f,#ff8a5c);--kcalbg:light-dark(#fff0e8,#3a1f14);
+--ok:light-dark(#1f7a4d,#5fd39a);--warn:light-dark(#b42318,#ff7b72)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3,.num{font-family:Archivo,Inter,sans-serif;letter-spacing:-.01em}
+h1{font-size:32px;line-height:1.05;margin:0}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17px;margin:0}
+main{max-width:720px;margin:0 auto;padding:16px}
+header.top{background:var(--hdr);color:var(--on);padding:18px 16px 22px}
+header.top .in{max-width:720px;margin:0 auto}
+header.top p{margin:4px 0 0;opacity:.9}
+.card{background:var(--card);border-radius:14px;padding:14px;margin:10px 0}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+.mut{color:var(--mut);font-size:14px}
+button,.btn{font:600 16px Inter,sans-serif;border:0;border-radius:12px;min-height:44px;padding:0 16px;background:var(--acc);color:var(--on);cursor:pointer}
+button.ghost{background:var(--accbg);color:var(--acc)}
+button.small{min-height:36px;padding:0 12px;font-size:14px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select{font:16px Inter,sans-serif;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);color:var(--ink);width:100%}
+label{display:block;font-size:14px;color:var(--mut);margin-bottom:4px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.big{font-size:34px;font-weight:800;line-height:1}
+.bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:6px}
+.bar.k i{background:var(--kcal)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{background:none;color:var(--mut);border-radius:0;font-size:13px;min-height:58px;padding:0}
+nav.tabs button[aria-current=true]{color:var(--acc);box-shadow:inset 0 3px 0 var(--acc)}
+.sets{width:100%;border-collapse:collapse;margin-top:8px}
+.sets th{font-size:13px;color:var(--mut);font-weight:500;text-align:left;padding:4px}
+.sets td{padding:4px}
+.sets input{min-height:44px;text-align:center;padding:0 4px}
+.sets tr.done td{background:light-dark(#e9f7ef,#132a1e)}
+.chk{width:44px;padding:0;background:var(--line);color:var(--ink)}
+tr.done .chk{background:var(--ok);color:#fff}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:20px;background:var(--accbg);color:var(--acc)}
+.tag.k{background:var(--kcalbg);color:var(--kcal)}
+.sug{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--accbg);color:var(--acc);font-size:14px;font-weight:600}
+#timer{position:fixed;left:0;right:0;bottom:58px;background:var(--ink);color:var(--bg);z-index:21;display:none;padding:10px 16px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+#timer .in{max-width:720px;margin:0 auto;display:flex;gap:10px;align-items:center}
+#timer .num{font-size:30px;font-weight:800}
+#timer button{background:var(--bg);color:var(--ink)}
+.list{list-style:none;padding:0;margin:0}
+.list li{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.day{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.day b{font-family:Archivo,sans-serif}
+.ring{display:grid;place-items:center}
+svg text{fill:var(--mut);font:12px Inter,sans-serif}
+.hide{display:none!important}
+.motiv{font-size:17px;font-weight:600}
+.pill{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.pill button{flex:none}
+.note{font-size:13px;color:var(--mut);margin-top:6px}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:width .4s}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in"><h1 id="hTitle">Vandaag</h1><p id="hSub"></p></div></header>
+<main>
+<section id="v-today"></section>
+<section id="v-train" class="hide"></section>
+<section id="v-food" class="hide"></section>
+<section id="v-prog" class="hide"></section>
+<section id="v-me" class="hide"></section>
+</main>
+<div id="timer" role="timer" aria-live="polite"><div class="in"><div><div class="mut" style="color:inherit;opacity:.7">Rust</div><div class="num" id="tLeft">0:00</div></div><span class="sp"></span><button class="small" id="tMinus">−15 s</button><button class="small" id="tPlus">+15 s</button><button class="small" id="tSkip">Klaar</button></div></div>
+<nav class="tabs" aria-label="Onderdelen">
+<button data-v="today" aria-current="true">Vandaag</button><button data-v="train">Training</button><button data-v="food">Voeding</button><button data-v="prog">Voortgang</button><button data-v="me">Profiel</button>
+</nav>
+<script>
+{
+const PROGRAM = {"A":{"name":"Full body A","focus":"Breedte: lats, zijkant schouders, bovenste borst","finisher":"Afsluiten: 10 min wandelen op de loopband (helling 8-10%, 5 km/u). Telt mee voor je stappen.","ex":[{"id":"incline_db","name":"Incline dumbbell press (30°)","sets":3,"lo":8,"hi":10,"rest":150,"step":2,"why":"Bovenste borst: maakt de borst strakker en voller van boven."},{"id":"lat_pulldown","name":"Lat pulldown (brede greep)","sets":3,"lo":8,"hi":12,"rest":120,"step":2.5,"why":"Breedte van je rug: de V-vorm."},{"id":"hack_squat","name":"Hack squat of back squat","sets":3,"lo":6,"hi":8,"rest":150,"step":5,"why":"Benen: grote spieren verbranden het meeste."},{"id":"cable_row","name":"Seated cable row","sets":3,"lo":10,"hi":12,"rest":90,"step":2.5,"why":"Dikte van je rug, betere houding."},{"id":"lateral_raise","name":"Lateral raise (dumbbell of kabel)","sets":4,"lo":12,"hi":20,"rest":60,"step":1,"why":"Brede schouders: de belangrijkste oefening voor 'breder ogen'."},{"id":"rdl","name":"Romanian deadlift","sets":2,"lo":8,"hi":10,"rest":120,"step":5,"why":"Hamstrings en billen."},{"id":"cable_crunch","name":"Cable crunch","sets":2,"lo":12,"hi":15,"rest":60,"step":2.5,"why":"Buikspieren (vet weg krijg je via voeding en wandelen)."}]},"B":{"name":"Full body B","focus":"Schouders, borst, rug, benen","finisher":"Afsluiten: 10 min wandelen op de loopband (helling 8-10%, 5 km/u). Telt mee voor je stappen.","ex":[{"id":"ohp_db","name":"Seated dumbbell shoulder press","sets":3,"lo":6,"hi":10,"rest":150,"step":2,"why":"Schouders: breedte en hoogte."},{"id":"pullup","name":"Pull-ups (of assisted pull-up machine)","sets":3,"lo":6,"hi":10,"rest":120,"step":2.5,"why":"Lats. Bij assisted: minder hulpgewicht = progressie."},{"id":"leg_press","name":"Leg press","sets":3,"lo":10,"hi":12,"rest":120,"step":10,"why":"Benen."},{"id":"chest_press","name":"Incline machine press of chest press","sets":3,"lo":8,"hi":12,"rest":120,"step":2.5,"why":"Borst."},{"id":"cs_row","name":"Chest-supported row","sets":3,"lo":10,"hi":12,"rest":90,"step":2.5,"why":"Midden rug en achterkant schouders."},{"id":"rear_delt","name":"Rear delt fly (superset met lateral raise)","sets":3,"lo":15,"hi":20,"rest":60,"step":1,"why":"Achterkant schouders: breder van opzij."},{"id":"lateral_raise","name":"Lateral raise","sets":3,"lo":15,"hi":20,"rest":60,"step":1,"why":"Brede schouders."},{"id":"leg_curl","name":"Leg curl","sets":2,"lo":10,"hi":15,"rest":60,"step":2.5,"why":"Hamstrings."}]}};
+const SCHEDULE = {"2026-12-16":[{"k":"train","w":"B","s":"17:15","e":"18:35"}],"2026-12-19":[{"k":"padel","w":null,"s":"18:00","e":"19:30"}],"2026-12-20":[{"k":"padel","w":null,"s":"18:00","e":"19:30"}],"2026-12-21":[{"k":"walk","w":null,"s":"15:15","e":"16:00"}],"2026-12-22":[{"k":"walk","w":null,"s":"15:15","e":"16:00"}],"2026-12-23":[{"k":"walk","w":null,"s":"15:15","e":"16:00"}],"2026-12-24":[{"k":"walk","w":null,"s":"15:15","e":"16:00"}],"2026-12-25":[{"k":"walk","w":null,"s":"15:15","e":"16:00"}],"2026-12-26":[{"k":"walk","w":null,"s":"15:15","e":"16:00"}],"2026-12-27":[{"k":"padel","w":null,"s":"18:00","e":"19:30"}],"2026-12-28":[{"k":"train","w":"A","s":"16:15","e":"17:35"}],"2026-12-29":[{"k":"walk","w":null,"s":"16:15","e":"16:45"}],"2026-12-31":[{"k":"train","w":"B","s":"13:15","e":"14:35"}],"2027-01-02":[{"k":"padel","w":null,"s":"18:00","e":"19:30"}],"2027-01-03":[{"k":"padel","w":null,"s":"18:00","e":"19:30"}],"2027-01-04":[{"k":"train","w":"A","s":"17:15","e":"18:35"}],"2027-01-05":[{"k":"walk","w":null,"s":"18:05","e":"18:35"}],"2027-01-06":[{"k":"walk","w":null,"s":"17:15","e":"17:45"}],"2027-01-07":[{"k":"train","w":"B","s":"17:15","e":"18:35"}],"2027-01-09":[{"k":"padel","w":null,"s":"18:00","e":"19:30"}],"2027-01-10":[{"k":"padel","w":null,"s":"18:00","e":"19:30"}],"2027-01-11":[{"k":"train","w":"A","s":"17:16","e":"18:36"}],"2027-01-12":[{"k":"walk","w":null,"s":"17:17","e":"17:47"}],"2027-01-13":[{"k":"walk","w":null,"s":"17:19","e":"17:49"}],"2027-01-14":[{"k":"train","w":"B","s":"17:20","e":"18:40"}],"2027-01-16":[{"k":"padel","w":null,"s":"18:00","e":"19:30"}],"2027-01-17":[{"k":"padel","w":null,"s":"18:00","e":"19:30"}],"2027-01-18":[{"k":"train","w":"A","s":"17:27","e":"18:47"}],"2027-01-19":[{"k":"walk","w":null,"s":"16:35","e":"17:05"}],"2027-01-20":[{"k":"train","w":"B","s":"17:30","e":"18:50"}],"2027-01-21":[{"k":"walk","w":null,"s":"16:35","e":"17:05"}],"2027-01-23":[{"k":"train","w":"A","s":"11:00","e":"12:20"},{"k":"padel","w":null,"s":"18:00","e":"19:30"}],"2027-01-24":[{"k":"padel","w":null,"s":"18:00","e":"19:30"}],"2027-01-25":[{"k":"train","w":"B","s":"17:04","e":"18:24"}],"2027-01-26":[{"k":"walk","w":null,"s":"17:40","e":"18:10"}],"2027-01-27":[{"k":"train","w":"A","s":"17:05","e":"18:25"}],"2027-01-28":[{"k":"walk","w":null,"s":"16:35","e":"17:05"}],"2027-01-29":[{"k":"walk","w":null,"s":"17:00","e":"17:30"}],"2027-01-30":[{"k":"padel","w":null,"s":"18:00","e":"19:30"}],"2027-01-31":[{"k":"padel","w":null,"s":"18:00","e":"19:30"}],"2027-02-01":[{"k":"train","w":"B","s":"17:05","e":"18:25"}],"2027-02-02":[{"k":"walk","w":null,"s":"16:35","e":"17:05"}]};
+const FOODS = [
+ ["Magere kwark (250 g)",140,25],["Kipfilet (100 g, rauw)",110,23],["Ei (1 stuk)",75,6.5],["Havermout (60 g)",225,8],
+ ["Volkoren brood (1 snee)",85,4],["Rijst gekookt (150 g)",195,4],["Aardappelen (200 g)",160,4],["Pasta gekookt (150 g)",225,8],
+ ["Banaan",105,1],["Appel",80,0],["Proteïneshake (1 schep, water)",120,24],["Rundergehakt mager (100 g, rauw)",170,21],
+ ["Zalm (100 g)",200,20],["Tonijn in water (1 blik)",110,25],["Halfvolle melk (250 ml)",115,9],["Pindakaas (15 g)",95,4],
+ ["Groente (200 g)",50,3],["Olijfolie (1 el)",90,0],["Kaas 30+ (1 plak)",55,6],["Skyr (150 g)",95,16],
+ ["Döner/shoarma broodje",650,35],["Pizza (hele)",900,35],["Frikandel",230,8],["Cola (330 ml)",140,0]
+];
+const MET = {train:5.0, padel:7.0};
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad = n => String(n).padStart(2,"0");
+const iso = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const today = () => iso(new Date());
+const parseD = s => { const [y,m,d]=s.split("-").map(Number); return new Date(y,m-1,d); };
+const fmtD = s => parseD(s).toLocaleDateString("nl-NL",{weekday:"short",day:"numeric",month:"short"});
+const kgf = v => (Math.round(v*100)/100).toLocaleString("nl-NL");
+const mmss = s => Math.floor(s/60)+":"+pad(Math.max(0,Math.round(s%60)));
+const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+/* ---------- opslag: Claude-db, met lokale kopie als terugval ---------- */
+const S = {profile:null, days:{}, sessions:{}};
+let db = null;
+try { const raw = localStorage.getItem("mtr-cache-v1"); if (raw) Object.assign(S, JSON.parse(raw)); } catch(e) {}
+try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch(e) {}
+const cache = () => { try { localStorage.setItem("mtr-cache-v1", JSON.stringify(S)); } catch(e) {} };
+async function put(path, obj) {
+  cache();
+  if (db) { try { await db.doc(path).set(obj); } catch(e) { console.warn(e); } }
+}
+function day(d) { return S.days[d] || {date:d, food:[], steps:0, walk:0, padel:0, padelKcal:null, weight:null, waist:null}; }
+function saveDay(o) { S.days[o.date] = o; put("days/"+o.date, o); }
+function saveProfile(p) { S.profile = p; put("profile/me", p); }
+function saveSession(s) { S.sessions[s.id] = s; put("sessions/"+s.id, s); }
+
+(async () => {
+  try {
+    if (!window.claude || !window.claude.use) return;
+    db = await window.claude.use("db");
+    if (!db) return;
+    db.doc("profile/me").onSnapshot(sn => { if (sn.exists) { S.profile = sn.data(); cache(); render(); } });
+    db.collection("days").onSnapshot(q => { if (q.metadata && q.metadata.fromCache && !q.docs.length) return;
+      q.docs.forEach(d => { const v = d.data(); if (v && v.date) S.days[v.date] = v; }); cache(); render(); });
+    db.collection("sessions").onSnapshot(q => { if (q.metadata && q.metadata.fromCache && !q.docs.length) return;
+      q.docs.forEach(d => { const v = d.data(); if (v && v.id) S.sessions[v.id] = v; }); cache(); render(); });
+    // lokale gegevens die nog niet in de db staan (bijv. offline gelogd) meesturen
+    setTimeout(() => {
+      Object.values(S.sessions).forEach(s => db.doc("sessions/"+s.id).get().then(sn => { if (!sn.exists) db.doc("sessions/"+s.id).set(s); }).catch(()=>{}));
+    }, 4000);
+  } catch(e) { console.warn(e); }
+})();
+
+/* ---------- berekeningen ---------- */
+const P = () => Object.assign({height:null, age:null, weight:88, goal:80, steps:8000}, S.profile || {});
+function lastWeight() {
+  const w = Object.values(S.days).filter(d => d.weight).sort((a,b)=>a.date<b.date?1:-1)[0];
+  return w ? w.weight : P().weight;
+}
+function targets(d) {
+  const p = P(), w = lastWeight();
+  if (!p.height || !p.age) return null;
+  const bmr = 10*w + 6.25*p.height - 5*p.age + 5;
+  const base = Math.round(bmr*1.3/10)*10;             // zittend leven (school + werk), zonder sport
+  const fri = parseD(d).getDay() === 5;
+  const kcal = fri ? base + 300 : base - 550;          // week-gemiddeld ~500 kcal tekort = ~0,5 kg per week
+  const protein = Math.round(2.0*w);                   // veel eiwit: spieren houden tijdens het afvallen
+  const fat = Math.round(0.8*w);
+  return {base, kcal, protein, fat, carbs: Math.max(0, Math.round((kcal - protein*4 - fat*9)/4)), fri};
+}
+function activityKcal(d) {
+  const o = day(d), w = lastWeight();
+  const steps = Math.round((o.steps||0) * 0.035 * w/70 * 0.6);       // netto deel van wandelen
+  const padel = o.padelKcal != null && o.padelKcal !== "" ? +o.padelKcal : Math.round(MET.padel * w * (o.padel||0)/60);
+  const train = Object.values(S.sessions).filter(s => s.date === d).reduce((a,s)=>a + (s.kcal||0), 0);
+  return {steps, padel, train, total: steps + padel + train};
+}
+function sessionsSorted() { return Object.values(S.sessions).sort((a,b)=> (a.date+a.start) < (b.date+b.start) ? 1 : -1); }
+function history(exId) {
+  return sessionsSorted().map(s => ({date:s.date, sets:(s.ex.find(e=>e.id===exId)||{sets:[]}).sets.filter(x=>x.done && x.reps>0)})).filter(h=>h.sets.length);
+}
+function exDef(exId) { for (const k of ["A","B"]) { const e = PROGRAM[k].ex.find(x=>x.id===exId); if (e) return e; } }
+function suggest(ex) {
+  const h = history(ex.id);
+  if (!h.length) return {kg:null, reps:ex.hi, msg:`Eerste keer: kies een gewicht waarmee je ${ex.hi} herhalingen haalt en er nog 2 in de tank hebt.`};
+  const last = h[0].sets, kg = Math.max(...last.map(s=>+s.kg||0)), work = last.filter(s=>(+s.kg||0)===kg);
+  const minR = Math.min(...work.map(s=>s.reps));
+  if (work.length >= ex.sets && work.every(s=>s.reps >= ex.hi))
+    return {kg: kg + ex.step, reps: ex.lo, msg:`Vorige keer alle sets ${ex.hi}+ op ${kgf(kg)} kg. Nu ${kgf(kg+ex.step)} kg × ${ex.lo}-${ex.hi}.`, up:true};
+  if (minR >= ex.lo) return {kg, reps: Math.min(ex.hi, minR+1), msg:`Zelfde gewicht (${kgf(kg)} kg). Doel: elke set ${Math.min(ex.hi,minR+1)}+ herhalingen. Bij ${ex.hi} bij alle sets gaat het omhoog.`};
+  const prev = h[1] && h[1].sets, pkg = prev ? Math.max(...prev.map(s=>+s.kg||0)) : null;
+  if (prev && pkg === kg && Math.min(...prev.filter(s=>(+s.kg||0)===kg).map(s=>s.reps)) < ex.lo) {
+    const d = Math.max(ex.step, Math.round(kg*0.1/ex.step)*ex.step);
+    return {kg: Math.max(0, kg - d), reps: ex.hi, msg:`Twee keer onder ${ex.lo} herhalingen. Even terug naar ${kgf(kg-d)} kg en opnieuw opbouwen.`};
+  }
+  return {kg, reps: ex.lo, msg:`Zelfde gewicht (${kgf(kg)} kg). Haal minstens ${ex.lo} herhalingen per set.`};
+}
+const e1rm = (kg, r) => kg * (1 + r/30);
+function nextTraining(from) {
+  const ds = Object.keys(SCHEDULE).sort().filter(d => d >= from);
+  for (const d of ds) { const t = SCHEDULE[d].find(x=>x.k==="train"); if (t) return {date:d, ...t}; }
+  return null;
+}
+
+/* ---------- tabs ---------- */
+let view = "today";
+const TITLES = {today:"Vandaag", train:"Training", food:"Voeding", prog:"Voortgang", me:"Profiel"};
+function go(v) {
+  view = v;
+  document.querySelectorAll("nav.tabs button").forEach(b => b.setAttribute("aria-current", b.dataset.v===v));
+  ["today","train","food","prog","me"].forEach(k => $("#v-"+k).classList.toggle("hide", k!==v));
+  $("#hTitle").textContent = TITLES[v];
+  render(); window.scrollTo(0,0);
+}
+document.querySelector("nav.tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) go(b.dataset.v); });
+
+/* ---------- actieve training (concept blijft bewaard op dit toestel) ---------- */
+let live = null;
+try { live = JSON.parse(localStorage.getItem("mtr-live") || "null"); } catch(e) {}
+const saveLive = () => { try { localStorage.setItem("mtr-live", JSON.stringify(live)); } catch(e) {} };
+function startWorkout(type) {
+  const prog = PROGRAM[type];
+  live = {id: uid(), type, date: today(), start: new Date().toTimeString().slice(0,5), t0: Date.now(),
+    ex: prog.ex.map(ex => { const s = suggest(ex); return {id: ex.id, sets: Array.from({length: ex.sets}, () => ({kg: s.kg ?? "", reps: "", done: false}))}; })};
+  saveLive(); go("train");
+}
+function finishWorkout() {
+  const min = Math.max(1, Math.round((Date.now() - live.t0)/60000));
+  const vol = live.ex.reduce((a,e)=>a + e.sets.filter(s=>s.done).reduce((b,s)=>b + (+s.kg||0)*(+s.reps||0), 0), 0);
+  const kcal = Math.round(MET.train * lastWeight() * min/60);
+  const s = {...live, min, vol: Math.round(vol), kcal, ex: live.ex.map(e => ({id:e.id, sets:e.sets.map(x=>({kg:+x.kg||0, reps:+x.reps||0, done:!!x.done}))}))};
+  delete s.t0; saveSession(s); live = null; saveLive(); stopTimer();
+  lastDone = s; render();
+}
+let lastDone = null;
+
+/* ---------- rusttimer ---------- */
+let tEnd = 0, tInt = null, actx = null;
+function beep() {
+  try { navigator.vibrate && navigator.vibrate([200,100,200]); } catch(e) {}
+  try { actx = actx || new (window.AudioContext||window.webkitAudioContext)(); const o = actx.createOscillator(), g = actx.createGain();
+    o.frequency.value = 880; o.connect(g); g.connect(actx.destination); g.gain.value = .15; o.start(); o.stop(actx.currentTime + .35); } catch(e) {}
+}
+function startTimer(sec) {
+  try { actx = actx || new (window.AudioContext||window.webkitAudioContext)(); } catch(e) {}
+  tEnd = Date.now() + sec*1000; $("#timer").style.display = "block"; tick();
+  clearInterval(tInt); tInt = setInterval(tick, 250);
+}
+function tick() { const left = (tEnd - Date.now())/1000; $("#tLeft").textContent = mmss(Math.max(0,Math.ceil(left)));
+  if (left <= 0) { beep(); stopTimer(); } }
+function stopTimer() { clearInterval(tInt); $("#timer").style.display = "none"; }
+$("#tMinus").addEventListener("click", () => { tEnd -= 15000; tick(); });
+$("#tPlus").addEventListener("click", () => { tEnd += 15000; tick(); });
+$("#tSkip").addEventListener("click", stopTimer);
+
+/* ---------- weergaven ---------- */
+function motivation(steps, goal) {
+  const left = goal - steps;
+  if (steps >= goal) return "Doel gehaald. Elke stap hierna is extra vet eraf.";
+  const min = Math.ceil(left/110);
+  if (steps === 0) return `Nog niets gelopen. ${min} min stevig wandelen en je zit op je doel.`;
+  if (left < 2000) return `Bijna: nog ${left.toLocaleString("nl-NL")} stappen, een rondje van ${min} min.`;
+  return `Nog ${left.toLocaleString("nl-NL")} stappen. Dat is ongeveer ${min} min wandelen. Je zit al de hele dag: sta op.`;
+}
+function streak(goal) {
+  let n = 0, d = new Date(); d.setDate(d.getDate()-1);
+  if ((day(today()).steps||0) >= goal) n++;
+  for (;;) { const o = S.days[iso(d)]; if (o && o.steps >= goal) { n++; d.setDate(d.getDate()-1); } else break; }
+  return n;
+}
+function eaten(d) { return day(d).food.reduce((a,f)=>({k:a.k+(+f.k||0), p:a.p+(+f.p||0)}), {k:0,p:0}); }
+
+function vToday() {
+  const d = today(), t = targets(d), p = P(), o = day(d), act = activityKcal(d), eat = eaten(d);
+  const sch = SCHEDULE[d] || [], nt = nextTraining(d);
+  $("#hSub").textContent = parseD(d).toLocaleDateString("nl-NL",{weekday:"long",day:"numeric",month:"long"}) + (t && t.fri ? " · vrije dag" : "");
+  const allow = t ? t.kcal + Math.round(act.total*0.5) : null;
+  let h = "";
+  if (!p.height || !p.age) h += `<div class="card"><h3>Vul eerst je lengte en leeftijd in</h3><p class="mut">Dan rekent de app uit hoeveel je per dag mag eten.</p><button id="toMe">Naar profiel</button></div>`;
+  // agenda
+  h += `<h2>Planning vandaag</h2>`;
+  if (!sch.length) h += `<div class="card mut">Geen training, padel of wandeling gepland. Vandaag ga je voor je stappen.</div>`;
+  sch.forEach(x => {
+    if (x.k==="train") h += `<div class="card row"><div><span class="tag">${x.s}–${x.e}</span><h3 style="margin-top:6px">${esc(PROGRAM[x.w].name)}</h3><div class="mut">${esc(PROGRAM[x.w].focus)}</div></div><span class="sp"></span>${live ? `<button data-go="train">Verder</button>` : `<button data-start="${x.w}">Start</button>`}</div>`;
+    if (x.k==="padel") h += `<div class="card"><span class="tag k">${x.s}–${x.e}</span><h3 style="margin-top:6px">Padel</h3><div class="mut">Log je minuten of de kcal van je horloge in het blok Activiteit hieronder.</div></div>`;
+    if (x.k==="walk") h += `<div class="card"><span class="tag">${x.s}–${x.e}</span><h3 style="margin-top:6px">Wandelen</h3><div class="mut">Stevig tempo, 30 min = ongeveer 3.500 stappen.</div></div>`;
+  });
+  if (!sch.some(x=>x.k==="train") && nt) h += `<p class="mut">Volgende training: ${fmtD(nt.date)} om ${nt.s} (${esc(PROGRAM[nt.w].name)}).</p>`;
+  // stappen
+  const st = o.steps||0, sg = p.steps, pct = Math.min(100, st/sg*100), sk = streak(sg);
+  h += `<h2>Stappen</h2><div class="card"><div class="row"><div><div class="big num">${st.toLocaleString("nl-NL")}</div><div class="mut">van ${sg.toLocaleString("nl-NL")}${sk ? ` · ${sk} ${sk===1?"dag":"dagen"} op rij gehaald` : ""}</div></div></div>
+    <div class="bar" style="margin:10px 0"><i style="width:${pct}%"></i></div><div class="motiv">${esc(motivation(st, sg))}</div>
+    <div class="row" style="margin-top:10px"><div class="sp"><label for="stepsIn">Stappen (uit de Gezondheid-app)</label><input id="stepsIn" type="number" inputmode="numeric" value="${st||""}"></div><button id="stepsSave" style="align-self:flex-end">Opslaan</button></div>
+    <div class="note">Een webpagina kan Apple Gezondheid niet zelf uitlezen: neem je stappen 's avonds over.</div></div>`;
+  // activiteit
+  h += `<h2>Activiteit en calorieën</h2><div class="card"><div class="grid3">
+    <div><div class="mut">Training</div><div class="num" style="font-size:22px;font-weight:700">${act.train}</div></div>
+    <div><div class="mut">Padel</div><div class="num" style="font-size:22px;font-weight:700">${act.padel}</div></div>
+    <div><div class="mut">Wandelen</div><div class="num" style="font-size:22px;font-weight:700">${act.steps}</div></div></div>
+    <div class="grid2" style="margin-top:10px"><div><label for="padIn">Padel (minuten)</label><input id="padIn" type="number" inputmode="numeric" value="${o.padel||""}"></div>
+    <div><label for="padK">of kcal van je horloge</label><input id="padK" type="number" inputmode="numeric" value="${o.padelKcal ?? ""}"></div></div>
+    <button id="padSave" class="ghost" style="margin-top:10px">Opslaan</button><div class="note">kcal is een schatting op basis van je gewicht. De helft telt mee in je eetbudget.</div></div>`;
+  // voeding samenvatting
+  if (t) {
+    const left = allow - eat.k;
+    h += `<h2>Eten</h2><div class="card"><div class="row"><div><div class="big num" style="color:${left<0?"var(--warn)":"var(--kcal)"}">${left}</div><div class="mut">kcal over van ${allow}${t.fri?" (vrije dag)":""}</div></div><span class="sp"></span><button class="ghost" data-go="food">Eten loggen</button></div>
+      <div class="bar k" style="margin:10px 0"><i style="width:${Math.min(100,eat.k/allow*100)}%"></i></div>
+      <div class="mut">Eiwit ${Math.round(eat.p)} / ${t.protein} g</div><div class="bar" style="margin-top:6px"><i style="width:${Math.min(100,eat.p/t.protein*100)}%"></i></div></div>`;
+  }
+  // week
+  h += `<h2>Komende 7 dagen</h2><div class="card">`;
+  for (let i=0;i<7;i++){ const dd = new Date(); dd.setDate(dd.getDate()+i); const k = iso(dd), it = SCHEDULE[k]||[];
+    h += `<div class="day"><b>${esc(parseD(k).toLocaleDateString("nl-NL",{weekday:"short",day:"numeric"}))}</b><div>${it.length ? it.map(x => x.k==="train" ? `Training ${x.w} ${x.s}` : x.k==="padel" ? `Padel ${x.s}` : `Wandelen ${x.s}`).join(" · ") : `<span class="mut">${parseD(k).getDay()===5?"Vrije dag (eten op onderhoud)":"Rust: stappen halen"}</span>`}</div></div>`; }
+  h += `</div>`;
+  $("#v-today").innerHTML = h;
+}
+
+function vTrain() {
+  let h = "";
+  $("#hSub").textContent = live ? `${PROGRAM[live.type].name} · gestart ${live.start}` : "Kies je training";
+  if (lastDone) {
+    h += `<div class="card"><h3>Opgeslagen: ${esc(PROGRAM[lastDone.type].name)}</h3><div class="grid3" style="margin-top:8px">
+      <div><div class="mut">Duur</div><div class="num" style="font-size:22px;font-weight:700">${lastDone.min} min</div></div>
+      <div><div class="mut">Volume</div><div class="num" style="font-size:22px;font-weight:700">${lastDone.vol.toLocaleString("nl-NL")} kg</div></div>
+      <div><div class="mut">kcal</div><div class="num" style="font-size:22px;font-weight:700">${lastDone.kcal}</div></div></div>
+      <p class="mut">Volgende keer staan je nieuwe gewichten al klaar.</p><button class="ghost" id="okDone">Sluiten</button></div>`;
+  }
+  if (!live) {
+    const nt = nextTraining(today());
+    h += `<h2>Start een training</h2>`;
+    ["A","B"].forEach(k => { const pr = PROGRAM[k];
+      h += `<div class="card"><div class="row"><div><h3>${esc(pr.name)}</h3><div class="mut">${esc(pr.focus)}</div></div><span class="sp"></span><button data-start="${k}">Start</button></div>
+      <ul class="list" style="margin-top:8px">${pr.ex.map(ex => { const s = suggest(ex); return `<li><div class="sp"><div>${esc(ex.name)}</div><div class="mut">${ex.sets} × ${ex.lo}-${ex.hi} · rust ${mmss(ex.rest)}</div></div><div class="num" style="font-weight:700">${s.kg!=null ? kgf(s.kg)+" kg" : "–"}</div></li>`; }).join("")}</ul>
+      <div class="note">${esc(pr.finisher)}</div></div>`; });
+    if (nt) h += `<p class="mut">Volgens je agenda: ${fmtD(nt.date)} om ${nt.s}, training ${nt.w}.</p>`;
+    const plan = Object.keys(SCHEDULE).sort().flatMap(d => SCHEDULE[d].filter(x=>x.k==="train").map(x=>({d, ...x})));
+    const td = today();
+    h += `<h2>Alle geplande trainingen</h2><div class="card"><ul class="list">${plan.map(p => {
+      const done = Object.values(S.sessions).some(s => s.date === p.d);
+      const st = done ? `<span class="tag" style="background:var(--ok);color:#fff">Gedaan</span>` : p.d < td ? `<span class="tag k">Gemist</span>` : p.d === td ? `<span class="tag">Vandaag</span>` : "";
+      return `<li><div class="sp"><div><b>${esc(fmtD(p.d))}</b> · ${p.s}</div><div class="mut">${esc(PROGRAM[p.w].name)}: ${esc(PROGRAM[p.w].focus)}</div></div>${st}</li>`; }).join("")}</ul>
+      <p class="note">A en B wisselen elkaar af, 3x per week, nooit twee dagen achter elkaar. Ook gedaan op een andere dag? Dan telt hij gewoon mee in je geschiedenis.</p></div>`;
+    h += `<h2>Geschiedenis</h2>`;
+    const ss = sessionsSorted();
+    h += ss.length ? `<div class="card"><ul class="list">${ss.slice(0,20).map(s => `<li><div class="sp"><div>${esc(fmtD(s.date))} · ${esc(PROGRAM[s.type].name)}</div><div class="mut">${s.min} min · ${Number(s.vol).toLocaleString("nl-NL")} kg volume · ${s.kcal} kcal</div></div></li>`).join("")}</ul></div>` : `<div class="card mut">Nog geen trainingen gelogd.</div>`;
+    $("#v-train").innerHTML = h; return;
+  }
+  const pr = PROGRAM[live.type];
+  live.ex.forEach((le, i) => {
+    const ex = pr.ex.find(x => x.id === le.id), s = suggest(ex), hist = history(ex.id)[0];
+    h += `<div class="card" id="ex-${i}"><div class="row"><h3 class="sp">${i+1}. ${esc(ex.name)}</h3><span class="tag">${ex.sets} × ${ex.lo}-${ex.hi}</span><span class="tag">rust ${mmss(ex.rest)}</span></div>
+      <div class="note">${esc(ex.why)}</div><div class="sug">${esc(s.msg)}</div>
+      <table class="sets"><thead><tr><th>Set</th><th>Vorige</th><th>kg</th><th>Herh.</th><th></th></tr></thead><tbody>
+      ${le.sets.map((st, j) => { const pv = hist && hist.sets[j]; return `<tr class="${st.done?"done":""}"><td>${j+1}</td><td class="mut">${pv ? kgf(pv.kg)+"×"+pv.reps : "–"}</td>
+        <td><input type="number" inputmode="decimal" step="0.5" data-i="${i}" data-j="${j}" data-f="kg" value="${esc(st.kg)}" aria-label="kg set ${j+1}"></td>
+        <td><input type="number" inputmode="numeric" data-i="${i}" data-j="${j}" data-f="reps" value="${esc(st.reps)}" placeholder="${s.reps}" aria-label="herhalingen set ${j+1}"></td>
+        <td><button class="chk" data-chk="${i}-${j}" aria-label="set ${j+1} klaar">✓</button></td></tr>`; }).join("")}
+      </tbody></table><div class="row" style="margin-top:8px"><button class="small ghost" data-add="${i}">+ set</button></div></div>`;
+  });
+  const done = live.ex.reduce((a,e)=>a+e.sets.filter(s=>s.done).length,0), tot = live.ex.reduce((a,e)=>a+e.sets.length,0);
+  const vol = live.ex.reduce((a,e)=>a+e.sets.filter(s=>s.done).reduce((b,s)=>b+(+s.kg||0)*(+s.reps||0),0),0);
+  h += `<div class="card"><div class="mut">${done} van ${tot} sets · ${Math.round(vol).toLocaleString("nl-NL")} kg volume</div><p class="note">${esc(pr.finisher)}</p>
+    <div class="row"><button id="finish">Training opslaan</button><button class="ghost" id="cancel">Annuleren</button></div></div>`;
+  $("#v-train").innerHTML = h;
+}
+
+let foodDay = null;
+function vFood() {
+  const d = foodDay || today(), t = targets(d), eat = eaten(d), act = activityKcal(d), o = day(d);
+  $("#hSub").textContent = fmtD(d) + (t && t.fri ? " · vrije dag" : "");
+  let h = `<div class="row" style="margin-top:8px"><button class="small ghost" id="fPrev">← Vorige dag</button><span class="sp"></span><button class="small ghost" id="fNext">Volgende dag →</button></div>`;
+  if (!t) { $("#v-food").innerHTML = h + `<div class="card"><h3>Vul eerst je lengte en leeftijd in</h3><button id="toMe">Naar profiel</button></div>`; return; }
+  const allow = t.kcal + Math.round(act.total*0.5), left = allow - eat.k;
+  h += `<div class="card"><div class="grid2"><div><div class="mut">Budget</div><div class="big num">${allow}</div><div class="mut">kcal${act.total?` (incl. +${Math.round(act.total*.5)} sport)`:""}</div></div>
+    <div><div class="mut">Nog over</div><div class="big num" style="color:${left<0?"var(--warn)":"var(--kcal)"}">${left}</div><div class="mut">kcal</div></div></div>
+    <div class="bar k" style="margin:12px 0 6px"><i style="width:${Math.min(100,eat.k/allow*100)}%"></i></div>
+    <div class="grid3" style="margin-top:10px"><div><div class="mut">Eiwit</div><b>${Math.round(eat.p)} / ${t.protein} g</b></div><div><div class="mut">Vet (richtlijn)</div><b>± ${t.fat} g</b></div><div><div class="mut">Koolhydraten</div><b>± ${t.carbs} g</b></div></div>
+    <p class="note">${t.fri ? "Vrijdag is je vrije dag: je eet op onderhoud en mag één vrije maaltijd (bijvoorbeeld met familie). Haal wel je eiwit. Zo blijf je de rest van de week makkelijker bij je plan." : "Gewone dag: ongeveer 550 kcal onder onderhoud. Samen met de vrije vrijdag is dat ongeveer 0,5 kg vet per week."}</p></div>`;
+  h += `<h2>Toevoegen</h2><div class="card"><div class="pill" id="quick">${FOODS.map((f,i)=>`<button class="small ghost" data-food="${i}">${esc(f[0])}</button>`).join("")}</div>
+    <div class="grid3" style="margin-top:10px"><div style="grid-column:1/-1"><label for="fN">Wat at je?</label><input id="fN" placeholder="Bijv. kip met rijst"></div>
+    <div><label for="fK">kcal</label><input id="fK" type="number" inputmode="numeric"></div><div><label for="fP">eiwit (g)</label><input id="fP" type="number" inputmode="decimal"></div>
+    <div style="align-self:end"><button id="fAdd" style="width:100%">Toevoegen</button></div></div></div>`;
+  h += `<h2>Gegeten</h2>` + (o.food.length ? `<div class="card"><ul class="list">${o.food.map((f,i)=>`<li><div class="sp"><div>${esc(f.n)}</div><div class="mut">${+f.k} kcal · ${+f.p} g eiwit</div></div><button class="small ghost" data-del="${i}" aria-label="verwijder">Wis</button></li>`).join("")}</ul></div>` : `<div class="card mut">Nog niets gelogd.</div>`);
+  $("#v-food").innerHTML = h;
+}
+
+function lineChart(id, pts, unit) {
+  const svg = document.getElementById(id); if (!svg) return;
+  const draw = () => {
+    const W = svg.clientWidth || 300, H = 180, L = 40, R = 10, T = 10, B = 24;
+    if (pts.length < 2) { svg.innerHTML = `<text x="10" y="40">Minstens 2 metingen nodig voor een lijn.</text>`; return; }
+    const ys = pts.map(p=>p.y), mn = Math.min(...ys), mx = Math.max(...ys), span = (mx-mn)||1;
+    const x = i => L + i*(W-L-R)/(pts.length-1), y = v => T + (mx - v)/span*(H-T-B);
+    const path = pts.map((p,i)=>(i?"L":"M")+x(i).toFixed(1)+" "+y(p.y).toFixed(1)).join(" ");
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    svg.innerHTML = `<text x="0" y="${y(mx)+4}">${kgf(mx)}</text><text x="0" y="${y(mn)+4}">${kgf(mn)}</text>
+      <path d="${path}" fill="none" stroke="var(--acc)" stroke-width="2.5"/>${pts.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p.y)}" r="3.5" fill="var(--acc)"/>`).join("")}
+      <text x="${L}" y="${H-6}">${esc(fmtD(pts[0].d))}</text><text x="${W-R}" y="${H-6}" text-anchor="end">${esc(fmtD(pts[pts.length-1].d))}</text>`;
+  };
+  draw(); const ro = new ResizeObserver(draw); ro.observe(svg);
+}
+function vProg() {
+  $("#hSub").textContent = "Gewicht, buikomvang en kracht";
+  const ds = Object.values(S.days).sort((a,b)=>a.date<b.date?-1:1);
+  const w = ds.filter(d=>d.weight).map(d=>({d:d.date,y:+d.weight})), wa = ds.filter(d=>d.waist).map(d=>({d:d.date,y:+d.waist}));
+  const o = day(today());
+  let h = `<h2>Meten</h2><div class="card"><div class="grid2"><div><label for="wIn">Gewicht vandaag (kg)</label><input id="wIn" type="number" inputmode="decimal" step="0.1" value="${o.weight||""}"></div>
+    <div><label for="waIn">Buikomvang (cm)</label><input id="waIn" type="number" inputmode="decimal" step="0.5" value="${o.waist||""}"></div></div>
+    <button id="mSave" style="margin-top:10px">Opslaan</button><p class="note">Weeg 's ochtends na het toilet, voor het ontbijt. Meet je buik 1x per week op navelhoogte. Kijk naar de trend, niet naar één dag.</p></div>`;
+  if (w.length) { const f = w[0].y, l = w[w.length-1].y; h += `<h2>Gewicht: ${l < f ? kgf(f-l)+" kg eraf" : kgf(l)+" kg"}</h2><div class="card"><svg id="cW" width="100%" height="180"></svg></div>`; }
+  if (wa.length) { const f = wa[0].y, l = wa[wa.length-1].y; h += `<h2>Buik: ${l < f ? kgf(f-l)+" cm smaller" : kgf(l)+" cm"}</h2><div class="card"><svg id="cWa" width="100%" height="180"></svg></div>`; }
+  const ss = sessionsSorted().slice().reverse();
+  if (ss.length) {
+    const mx = Math.max(...ss.map(s=>s.vol||0)) || 1;
+    h += `<h2>Volume per training</h2><div class="card">${ss.slice(-12).map(s=>`<div class="row" style="margin:6px 0"><div style="width:84px" class="mut">${esc(parseD(s.date).toLocaleDateString("nl-NL",{day:"numeric",month:"short"}))} ${s.type}</div><div class="sp bar"><i style="width:${(s.vol||0)/mx*100}%"></i></div><div style="width:80px;text-align:right" class="num">${Number(s.vol).toLocaleString("nl-NL")}</div></div>`).join("")}</div>`;
+  }
+  const ids = [...new Set(["A","B"].flatMap(k=>PROGRAM[k].ex.map(e=>e.id)))];
+  const rows = ids.map(id => { const hh = history(id); if (!hh.length) return null; const ex = exDef(id);
+    const best = s => Math.max(...s.map(x=>e1rm(+x.kg||0, x.reps)));
+    const first = best(hh[hh.length-1].sets), last = best(hh[0].sets), top = hh[0].sets.reduce((a,x)=> (+x.kg>+a.kg?x:a));
+    return `<li><div class="sp"><div>${esc(ex.name)}</div><div class="mut">Laatst: ${kgf(top.kg)} kg × ${top.reps} · geschat 1RM ${kgf(Math.round(last))} kg</div></div><span class="tag${last>=first?"":" k"}">${last>=first?"+":""}${kgf(Math.round(last-first))} kg</span></li>`; }).filter(Boolean);
+  h += `<h2>Kracht per oefening</h2>` + (rows.length ? `<div class="card"><ul class="list">${rows.join("")}</ul><p class="note">Geschatte 1RM (Epley) uit je beste set. Groen = sterker dan bij je eerste training.</p></div>` : `<div class="card mut">Log je eerste training, dan zie je hier per oefening je progressie.</div>`);
+  $("#v-prog").innerHTML = h;
+  lineChart("cW", w, "kg"); lineChart("cWa", wa, "cm");
+}
+
+function vMe() {
+  const p = P(), t = targets(today());
+  $("#hSub").textContent = "Jouw gegevens en doelen";
+  let h = `<div class="card"><div class="grid2">
+    <div><label for="pH">Lengte (cm)</label><input id="pH" type="number" inputmode="numeric" value="${p.height??""}"></div>
+    <div><label for="pA">Leeftijd</label><input id="pA" type="number" inputmode="numeric" value="${p.age??""}"></div>
+    <div><label for="pW">Startgewicht (kg)</label><input id="pW" type="number" inputmode="decimal" step="0.1" value="${p.weight}"></div>
+    <div><label for="pG">Doelgewicht (kg)</label><input id="pG" type="number" inputmode="decimal" step="0.5" value="${p.goal}"></div>
+    <div><label for="pS">Stappendoel</label><input id="pS" type="number" inputmode="numeric" step="500" value="${p.steps}"></div></div>
+    <button id="pSave" style="margin-top:12px">Opslaan</button></div>`;
+  if (t) h += `<h2>Jouw dagbudget</h2><div class="card"><div class="grid2"><div><div class="mut">Onderhoud (zonder sport)</div><div class="big num">${t.base}</div></div><div><div class="mut">Ma-do, za, zo</div><div class="big num">${t.base-550}</div></div><div><div class="mut">Vrijdag (vrije dag)</div><div class="big num">${t.base+300}</div></div><div><div class="mut">Eiwit per dag</div><div class="big num">${t.protein} g</div></div></div>
+    <p class="note">Gemiddeld ~500 kcal per dag onder onderhoud: ongeveer 0,5 kg vet per week. Van ${kgf(lastWeight())} naar ${kgf(p.goal)} kg is dan ongeveer ${Math.max(0,Math.ceil((lastWeight()-p.goal)/0.5))} weken.</p></div>`;
+  h += `<h2>Zo werkt je plan</h2><div class="card"><ul class="list">
+    <li>Borst, buik en zij worden kleiner door vet te verliezen: dat kan niet op één plek tegelijk, het gaat overal. Voeding en wandelen doen hier het meeste.</li>
+    <li>Breder ogen komt van je rug (lat pulldown, pull-ups, rows) en je schouders (lateral raises, rear delts). Die staan in elke training.</li>
+    <li>Progressive overload: haal je bij alle sets het bovenste aantal herhalingen, dan gaat het gewicht omhoog. De app zet je nieuwe gewicht klaar.</li>
+    <li>Veel eiwit (2 g per kg) zodat je spieren houdt terwijl je afvalt.</li>
+    <li>Voelt het weefsel achter je tepel stevig of rubberachtig aan, of is het pijnlijk? Laat het checken bij de huisarts. Dat kan gynaecomastie zijn, en dat gaat niet weg met afvallen alleen.</li></ul></div>
+    <h2>Back-up</h2><div class="card"><p class="mut" style="margin-top:0">${db ? "Je bent ingelogd: je gegevens staan ook in je Claude-account." : "Je gegevens staan alleen op dit toestel. Maak 1x per week een back-up: tik op kopiëren en plak de tekst in Notities."}</p>
+    <div class="row"><button id="bkCopy">Back-up kopiëren</button></div><p class="note" id="bkMsg"></p>
+    <label for="bkIn" style="margin-top:10px">Back-up terugzetten (plak de tekst hier)</label><textarea id="bkIn" rows="3" style="width:100%;font:14px Inter,sans-serif;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink)"></textarea>
+    <button id="bkLoad" class="ghost" style="margin-top:8px">Terugzetten</button></div>`;
+  $("#v-me").innerHTML = h;
+}
+function render() {
+  if (view==="today") vToday(); else if (view==="train") vTrain(); else if (view==="food") vFood(); else if (view==="prog") vProg(); else vMe();
+}
+
+/* ---------- interactie ---------- */
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.start) { if (!live || confirmReplace()) startWorkout(b.dataset.start); return; }
+  if (b.dataset.go) { go(b.dataset.go); return; }
+  if (b.id === "toMe") { go("me"); return; }
+  if (b.id === "okDone") { lastDone = null; render(); return; }
+  if (b.dataset.chk) { const [i,j] = b.dataset.chk.split("-").map(Number), st = live.ex[i].sets[j];
+    if (!st.done && (st.reps === "" || st.reps == null)) { const ex = PROGRAM[live.type].ex.find(x=>x.id===live.ex[i].id); st.reps = suggest(ex).reps; }
+    st.done = !st.done; saveLive();
+    if (st.done) startTimer(PROGRAM[live.type].ex.find(x=>x.id===live.ex[i].id).rest);
+    vTrain(); return; }
+  if (b.dataset.add) { const s = live.ex[+b.dataset.add].sets; s.push({...s[s.length-1], reps:"", done:false}); saveLive(); vTrain(); return; }
+  if (b.id === "finish") { finishWorkout(); return; }
+  if (b.id === "cancel") { if (b.dataset.sure) { live = null; saveLive(); stopTimer(); render(); } else { b.dataset.sure = 1; b.textContent = "Zeker? Tik nog eens"; } return; }
+  if (b.id === "stepsSave") { const o = day(today()); o.steps = Math.max(0, parseInt($("#stepsIn").value)||0); saveDay(o); render(); return; }
+  if (b.id === "padSave") { const o = day(today()); o.padel = Math.max(0, parseInt($("#padIn").value)||0); const k = $("#padK").value; o.padelKcal = k === "" ? null : +k; saveDay(o); render(); return; }
+  if (b.dataset.food != null) { const f = FOODS[+b.dataset.food]; $("#fN").value = f[0]; $("#fK").value = f[1]; $("#fP").value = f[2]; return; }
+  if (b.id === "fAdd") { const n = $("#fN").value.trim(), k = +$("#fK").value; if (!n || !k) { $("#fK").focus(); return; }
+    const o = day(foodDay || today()); o.food = [...o.food, {n, k, p: +$("#fP").value || 0, t: new Date().toTimeString().slice(0,5)}]; saveDay(o); vFood(); return; }
+  if (b.dataset.del != null) { const o = day(foodDay || today()); o.food = o.food.filter((_,i)=>i!==+b.dataset.del); saveDay(o); vFood(); return; }
+  if (b.id === "fPrev" || b.id === "fNext") { const d = parseD(foodDay || today()); d.setDate(d.getDate() + (b.id==="fPrev"?-1:1)); foodDay = iso(d); vFood(); return; }
+  if (b.id === "mSave") { const o = day(today()), w = parseFloat($("#wIn").value), wa = parseFloat($("#waIn").value); o.weight = isNaN(w)?null:w; o.waist = isNaN(wa)?null:wa; saveDay(o); vProg(); return; }
+  if (b.id === "bkCopy") { const txt = JSON.stringify({v:1, profile:S.profile, days:S.days, sessions:S.sessions});
+    navigator.clipboard.writeText(txt).then(()=>{ $("#bkMsg").textContent = "Gekopieerd. Plak het in Notities of mail het naar jezelf."; })
+      .catch(()=>{ $("#bkIn").value = txt; $("#bkMsg").textContent = "Kopiëren lukte niet: de tekst staat hieronder, selecteer en kopieer hem zelf."; }); return; }
+  if (b.id === "bkLoad") { try { const o = JSON.parse($("#bkIn").value);
+      if (!o || o.v !== 1) throw 0;
+      if (o.profile) saveProfile(o.profile);
+      Object.values(o.days||{}).forEach(d => { if (d && d.date) saveDay({...day(d.date), ...d}); });
+      Object.values(o.sessions||{}).forEach(x => { if (x && x.id) saveSession(x); });
+      $("#bkMsg").textContent = "Teruggezet."; } catch(err) { $("#bkMsg").textContent = "Dit is geen geldige back-up."; } return; }
+  if (b.id === "pSave") { const n = id => { const v = parseFloat($(id).value); return isNaN(v) ? null : v; };
+    saveProfile({height:n("#pH"), age:n("#pA"), weight:n("#pW")||88, goal:n("#pG")||80, steps:n("#pS")||8000}); vMe(); return; }
+});
+let replaceAsk = false;
+function confirmReplace() { if (replaceAsk) { replaceAsk = false; return true; } replaceAsk = true; setTimeout(()=>replaceAsk=false, 4000);
+  const n = document.querySelector("[data-start]"); if (n) n.textContent = "Lopende training weggooien? Tik nog eens"; return false; }
+document.addEventListener("input", e => { const el = e.target; if (el.dataset && el.dataset.f && live) { live.ex[+el.dataset.i].sets[+el.dataset.j][el.dataset.f] = el.value; saveLive(); } });
+try { if ("serviceWorker" in navigator && location.protocol === "https:" && !location.hostname.endsWith("claude.ai") && !location.hostname.includes("claudeusercontent")) navigator.serviceWorker.register("sw.js"); } catch(e) {}
+if (live) view = "train";
+go(view);
+}
+</script>
+</body>
+</html>
